@@ -1,0 +1,355 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Realty - Premium Real Estate in Tamil Nadu & Beyond</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 1rem 0; position: fixed; width: 100%; top: 0;
+            z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li { margin-left: 2rem; }
+        .nav-links a { color: white; text-decoration: none; transition: color 0.3s; }
+        .nav-links a:hover { color: #ffd700; }
+        .hamburger { display: none; flex-direction: column; cursor: pointer; }
+        .hamburger span { width: 25px; height: 3px; background: white; margin: 3px 0; transition: 0.3s; }
+        .hero {
+            height: 100vh; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.4)),
+            url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover;
+            display: flex; align-items: center; justify-content: center; text-align: center; color: white; margin-top: 70px;
+        }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; animation: fadeInUp 1s ease-out; }
+        .hero p { font-size: 1.3rem; margin-bottom: 2rem;  animation: fadeInUp 1s ease-out 0.2s both; text-align: center;}
+        .cta-btn {
+            display: inline-block; background: #ff6b6b; color: white; padding: 1rem 2.5rem;
+            text-decoration: none; border-radius: 50px; font-weight: bold; transition: all 0.3s;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+        .cta-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(255,107,107,0.4); }
+        .section { padding: 100px 0; }
+        .about { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .stats { background: #f8f9fa; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 3rem; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 3rem; font-weight: bold; color: #667eea; }
+        .properties { background: #f8f9fa; }
+        .section-title { text-align: center; font-size: 2.8rem; margin-bottom: 3rem; color: #333; }
+        .property-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+        .property-card {
+            background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 1; transform: translateY(0);
+        }
+        .property-card.hidden { opacity: 0.4; transform: translateY(20px) scale(0.98); }
+        .property-card:hover { transform: translateY(-15px) scale(1.03); box-shadow: 0 30px 60px rgba(0,0,0,0.25); }
+        .property-img { height: 280px; position: relative; overflow: hidden; }
+        .property-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .property-img:hover img { transform: scale(1.15); }
+        .property-badge { position: absolute; top: 15px; right: 15px; background: #ff6b6b; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; }
+        .property-info { padding: 2rem; }
+        .property-price { font-size: 1.8rem; font-weight: bold; color: #667eea; margin-bottom: 0.5rem; }
+        .property-name { font-size: 1.3rem; margin-bottom: 1rem; color: #333; }
+        .property-meta { display: flex; justify-content: space-between; margin: 1rem 0; color: #666; }
+        .property-location, .property-type { font-weight: 500; }
+        .property-details { color: #888; font-size: 0.95rem; }
+        .search { background: white;  margin: 50px 0; }
+        .search-form {
+            display: flex; max-width: 1000px; margin: 10px auto; gap: 1.5rem; flex-wrap: wrap; align-items: end;
+        }
+        .form-group { flex: 1; min-width: 125px;  }
+        .search-form input, .search-form select {
+            width: 100%; padding: 1.2rem; border: 2px solid #e9ecef; border-radius: 50px; font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .search-form input:focus, .search-form select:focus { outline: none; border-color: #667eea; }
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;
+            padding: 1.2rem 3rem; border-radius: 50px; cursor: pointer; font-weight: bold; transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .search-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(102,126,234,0.4); }
+        .no-results { text-align: center; color: #999; font-size: 1.2rem; margin-top: 3rem; padding: 2rem; background: #f8f9fa; border-radius: 15px; }
+        .testimonials { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .testimonial {
+            background: white; padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative; animation: slideIn 0.8s ease-out forwards;
+        }
+        .testimonial::before { content: '"'; font-size: 4rem; color: #667eea; position: absolute; top: -10px; left: 20px; }
+        .contact { background: #333; color: white; }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        footer { background: #222; color: #ccc; text-align: center; padding: 2rem 0; font-size: 0.9rem; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @media (max-width: 768px) {
+            .hamburger { display: flex; } .nav-links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: rgba(102,126,234,0.95); flex-direction: column; padding: 1rem; }
+            .nav-links.active { display: flex; } .hero h1 { font-size: 2.5rem; } .search-form { flex-direction: column; gap: 1rem; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">🏠 Urban Realty</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#properties">Properties</a></li>
+                <li><a href="#search">Search</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-content container">
+            <h1>Discover Your Perfect Home in Tamil Nadu</h1>
+            <p>From luxurious villas in Coimbatore to beachfront properties in Chennai and Goa. 500+ verified listings, expert agents, and seamless transactions since 2015.</p>
+            <div>
+                <a href="#search" class="cta-btn">Search Properties</a>
+                <a href="#contact" class="cta-btn" style="background: transparent; border: 2px solid white; margin-left: 1rem;">Contact Agent</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section about">
+        <div class="container">
+            <h2 class="section-title">Why Choose Urban Realty?</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; text-align: center;">
+                <div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">✅ Verified Properties</h3>
+                    <p>Every listing inspected with legal title clearance and 360° virtual tours.</p>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">🏦 Zero Brokerage</h3>
+                    <p>Save up to 2% on deals. Direct owner connections in Coimbatore, Chennai & more.</p>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">📱 24/7 Support</h3>
+                    <p>Local agents available via WhatsApp, call, or site chat. Home loans assisted.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats section">
+        <div class="container">
+            <h2 class="section-title">Our Impact</h2>
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-number">500+</div>
+                    <div>Properties Sold</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">250+</div>
+                    <div>Happy Clients</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">₹1500 Cr+</div>
+                    <div>Transaction Value</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4.9⭐</div>
+                    <div>Average Rating</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="properties" class="section properties">
+        <div class="container">
+            <h2 class="section-title">Latest Properties</h2>
+            <div class="property-grid" id="propertyGrid"></div>
+            <div id="noResults" class="no-results" style="display: none;">No properties match your search. Try broader filters!</div>
+        </div>
+    </section>
+
+    <section id="search" class="search">
+        <div class="container">
+            <h2 class="section-title">Advanced Property Search</h2>
+            <form id="searchForm" class="search-form">
+                <div class="form-group">
+                    <input type="text" id="locationFilter" placeholder="Enter location (Coimbatore, Chennai, Ooty...)">
+                </div>
+                <div class="form-group">
+                    <select id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="Villa">Villa</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="House">Independent House</option>
+                        <option value="Plot">Land/Plot</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="number" id="minPrice" placeholder="Min Price (₹)" min="0">
+                </div>
+                <div class="form-group">
+                    <input type="number" id="maxPrice" placeholder="Max Price (₹)" min="0">
+                </div>
+                <button type="button" class="search-btn" onclick="filterProperties()">🔍 Search Now</button>
+                <button type="button" class="search-btn" onclick="clearFilters()">🧹 Clear All</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="testimonials" class="section testimonials">
+        <div class="container">
+            <h2 class="section-title">What Our Clients Say</h2>
+            <div class="testimonial-grid">
+                <div class="testimonial">
+                    <p>"Found our dream villa in Coimbatore within a week. Zero hassle, great support!"</p>
+                    <strong>- Priya S., Software Developer</strong>
+                </div>
+                <div class="testimonial">
+                    <p>"Best platform for Chennai apartments. Transparent pricing and fast paperwork."</p>
+                    <strong>- Rajesh K., Entrepreneur</strong>
+                </div>
+                <div class="testimonial">
+                    <p>"Sold my Goa beach house remotely. Highly recommend Urban Realty!"</p>
+                    <strong>- Meena R., NRI Client</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section contact">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">Get In Touch</h2>
+            <div class="contact-grid">
+                <div>
+                    <h3>📍 Visit Us</h3>
+                    <p>RS Puram, Coimbatore<br>Tamil Nadu, India 641002</p>
+                </div>
+                <div>
+                    <h3>📞 Call Us</h3>
+                    <p>+91 98765 43210<br>Mon-Sat: 9AM-7PM</p>
+                </div>
+                <div>
+                    <h3>💬 WhatsApp</h3>
+                    <p>Chat with Agent<br><a href="https://wa.me/919876543210" style="color: #25D366;">Start Chat</a></p>
+                </div>
+                <div>
+                    <h3>✉️ Email</h3>
+                    <p>hello@urbanrealty.in<br>Response in 2 hours</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Urban Realty. All rights reserved. | Licensed Broker in Tamil Nadu | GST: 33ABCDE1234F1Z5 | Coimbatore, India.</p>
+        </div>
+    </footer>
+
+    <script>
+        const properties = [
+    { id: 1, name: 'RS Puram Luxury Villa', location: 'Coimbatore', type: 'Villa', price: 21250000, beds: 5, baths: 4, sqft: 4500, img: { src: '{% static "main/images/luxury-villas.webp" %}' } },
+    { id: 2, name: 'Anna Nagar Apartment', location: 'Chennai', type: 'Apartment', price: 7000000, beds: 3, baths: 2, sqft: 2200, img: { src: '{% static "main/images/Apartment.jpg" %}' } },
+    { id: 3, name: 'Calangute Beach House', location: 'Goa', type: 'House', price: 15000000, beds: 4, baths: 3, sqft: 3200, img: { src: '{% static "main/images/beach house.webp" %}' } },
+    { id: 4, name: 'Gandhipuram Penthouse', location: 'Coimbatore', type: 'Apartment', price: 12850000, beds: 4, baths: 3, sqft: 2800, img: { src: '{% static "main/images/penthouse.webp" %}' } },
+    { id: 5, name: 'Avalanche Farmhouse', location: 'Ooty', type: 'Villa', price: 4450000, beds: 3, baths: 2, sqft: 1800, img: { src: '{% static "main/images/Avalanche Farmhouse.jpg" %}' } },
+    { id: 6, name: 'Residential Plot', location: 'Saravanampatti', type: 'Plot', price: 1250000, beds: 0, baths: 0, sqft: 2400, img: { src: '{% static "main/images/residential plot.webp" %}' } },  <!-- FIXED double static -->
+    { id: 7, name: 'Race Course Villa', location: 'Coimbatore', type: 'Villa', price: 11800000, beds: 6, baths: 5, sqft: 5500, img: { src: '{% static "main/images/RACECOURSE.jpg" %}' } }
+];
+
+        function formatIndianCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+            maximumSignificantDigits: 3
+            }).format(amount);
+}
+
+
+        function renderProperties(filteredProps = properties) {
+    const grid = document.getElementById('propertyGrid');
+    const noResults = document.getElementById('noResults');
+    grid.innerHTML = '';
+
+    if (filteredProps.length === 0) {
+        noResults.style.display = 'block';
+        return;
+    }
+    noResults.style.display = 'none';
+
+    filteredProps.forEach(prop => {
+        const card = document.createElement('div');
+        card.className = 'property-card';
+        card.dataset.location = prop.location.toLowerCase();
+        card.dataset.type = prop.type.toLowerCase();
+        card.dataset.price = prop.price;
+        card.innerHTML = `
+            <div class="property-img">
+                <img src="${prop.img.src}" alt="${prop.name}" onerror="this.src='https://via.placeholder.com/450x280/667eea/ffffff?text=${prop.type}'"> 
+                <div class="property-badge">${prop.beds || 'N/A'}B/${prop.baths || 'N/A'}Ba</div>
+            </div>
+            <div class="property-info">
+                <div class="property-price">₹${formatIndianCurrency(prop.price)}</div>
+                <h3 class="property-name">${prop.name}</h3>
+                <div class="property-meta">
+                    <span class="property-location">📍 ${prop.location}</span>
+                    <span class="property-type">${prop.type}</span>
+                </div>
+                <div class="property-details">${prop.sqft} sqft | Ready to Move | Free Site Visit</div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+        function filterProperties() {
+            const location = document.getElementById('locationFilter').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value.toLowerCase();
+            const minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseInt(document.getElementById('maxPrice').value) || Infinity;
+
+            const filtered = properties.filter(prop => 
+                prop.location.toLowerCase().includes(location) &&
+                (prop.type.toLowerCase() === type || !type) &&
+                prop.price >= minPrice &&
+                prop.price <= maxPrice
+            );
+
+            renderProperties(filtered);
+        }
+
+        function clearFilters() {
+            document.getElementById('searchForm').reset();
+            renderProperties();
+        }
+
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProperties();
+            ['locationFilter', 'typeFilter', 'minPrice', 'maxPrice'].forEach(id => {
+                document.getElementById(id).addEventListener('input', filterProperties);
+            });
+            document.getElementById('typeFilter').addEventListener('change', filterProperties);
+            
+            // Smooth scrolling for nav links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
